@@ -11,6 +11,16 @@ provider:
   architecture: arm64
   environment:
     NODE_OPTIONS: --enable-source-maps
+    S3_BUCKET: ${env:S3_BUCKET, 'picture-battle-uploads-${self:provider.stage}'}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:PutObjectAcl
+          Resource:
+            - arn:aws:s3:::${self:provider.environment.S3_BUCKET}/*
 
 package:
   patterns:
@@ -24,6 +34,13 @@ functions:
       - httpApi:
           path: /hello
           method: get
+  uploadImage:
+    handler: dist/handlers/uploadImage.handler
+    description: Upload an image to S3 and return its URL
+    events:
+      - httpApi:
+          path: /images
+          method: post
 
 plugins:
   - serverless-offline
