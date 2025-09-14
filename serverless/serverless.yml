@@ -12,6 +12,7 @@ provider:
   environment:
     NODE_OPTIONS: --enable-source-maps
     S3_BUCKET: ${env:S3_BUCKET, 'picture-battle-uploads-${self:provider.stage}'}
+    GOOGLE_API_KEY: ${env:GOOGLE_API_KEY, ''}
   iam:
     role:
       statements:
@@ -19,6 +20,7 @@ provider:
           Action:
             - s3:PutObject
             - s3:PutObjectAcl
+            - s3:GetObject
           Resource:
             - arn:aws:s3:::${self:provider.environment.S3_BUCKET}/*
 
@@ -27,19 +29,20 @@ package:
     - "!node_modules/.cache/**"
 
 functions:
-  hello:
-    handler: dist/handlers/hello.handler
-    description: Simple hello endpoint
-    events:
-      - httpApi:
-          path: /hello
-          method: get
   uploadImage:
     handler: dist/handlers/uploadImage.handler
     description: Upload an image to S3 and return its URL
     events:
       - httpApi:
           path: /images
+          method: post
+  describeImage:
+    handler: dist/handlers/describeImage.handler
+    description: Generate a Gemini description for an image via posted S3 URL
+    timeout: 25 # longer for model call
+    events:
+      - httpApi:
+          path: /images/describe
           method: post
 
 plugins:
