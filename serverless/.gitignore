@@ -1,0 +1,7 @@
+node_modules
+.dist
+serverless-state
+/.serverless
+.env*
+.DS_Store
+dist

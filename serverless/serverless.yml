@@ -1,0 +1,34 @@
+service: picture-battle-api
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  stage: dev
+  memorySize: 128
+  timeout: 10
+  architecture: arm64
+  environment:
+    NODE_OPTIONS: --enable-source-maps
+
+package:
+  patterns:
+    - "!node_modules/.cache/**"
+
+functions:
+  hello:
+    handler: dist/handlers/hello.handler
+    description: Simple hello endpoint
+    events:
+      - httpApi:
+          path: /hello
+          method: get
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+    reloadHandler: true
